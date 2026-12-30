@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db'
+import { requireAdmin } from '@/lib/requireAdmin'
 import { apiError } from '@/lib/utils'
 import type { UpdateTeamBody } from '@/types'
 
@@ -45,6 +46,9 @@ export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   try {
     const { id: rawId } = await params
     const id = parseInt(rawId, 10)
@@ -107,6 +111,9 @@ export async function DELETE(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   try {
     const { id: rawId } = await params
     const id = parseInt(rawId, 10)

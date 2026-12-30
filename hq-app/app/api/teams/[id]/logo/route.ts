@@ -1,6 +1,7 @@
 import { put, del } from '@vercel/blob'
 import sharp from 'sharp'
 import { prisma } from '@/lib/db'
+import { requireAdmin } from '@/lib/requireAdmin'
 import { apiError } from '@/lib/utils'
 
 const MAX_SIZE = 2 * 1024 * 1024 // 2MB
@@ -11,6 +12,9 @@ export async function POST(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   try {
     const { id: rawId } = await params
     const id = parseInt(rawId)
@@ -92,6 +96,9 @@ export async function DELETE(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   try {
     const { id: rawId } = await params
     const id = parseInt(rawId)
