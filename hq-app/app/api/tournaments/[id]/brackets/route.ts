@@ -1,10 +1,14 @@
 import { prisma } from "@/lib/db";
+import { requireAdmin } from "@/lib/requireAdmin";
 import { apiError } from "@/lib/utils";
 
 export async function POST(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const { id: rawId } = await params;
     const tournamentId = parseInt(rawId, 10);
@@ -42,6 +46,9 @@ export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const { id: rawId } = await params;
     const tournamentId = parseInt(rawId, 10);

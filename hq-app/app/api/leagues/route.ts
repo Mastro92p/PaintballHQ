@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db'
+import { requireAdmin } from '@/lib/requireAdmin'
 import { apiError } from '@/lib/utils'
 import type { CreateLeagueBody } from '@/types'
 
@@ -18,6 +19,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   try {
     const body: CreateLeagueBody = await req.json();
     if (!body.name?.trim()) {

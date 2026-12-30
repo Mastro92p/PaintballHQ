@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { requireAdmin } from "@/lib/requireAdmin";
 import { apiError } from "@/lib/utils";
 
 export async function DELETE(
@@ -9,6 +10,9 @@ export async function DELETE(
     params: Promise<{ id: string; dayId: string }>;
   }
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const { id: rawLeagueId, dayId: rawDayId } = await params;
 

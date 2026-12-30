@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { requireAdmin } from "@/lib/requireAdmin";
 import { apiError, deriveMatchStatus } from "@/lib/utils";
 import type {
   CreateMatchBody,
@@ -47,6 +48,9 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const body: CreateMatchBody = await req.json();
 

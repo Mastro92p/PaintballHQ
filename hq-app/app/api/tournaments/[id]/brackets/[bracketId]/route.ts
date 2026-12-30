@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { requireAdmin } from "@/lib/requireAdmin";
 import { apiError } from "@/lib/utils";
 
 
@@ -8,6 +9,9 @@ export async function PATCH(
     params,
   }: { params: Promise<{ id: string; bracketId: string }> }
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const { id: rawId, bracketId: rawBracketId } = await params;
     const tournamentId = parseInt(rawId, 10);
@@ -53,6 +57,9 @@ export async function DELETE(
     params,
   }: { params: Promise<{ id: string; bracketId: string }> }
 ) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const { id: rawId, bracketId: rawBracketId } = await params;
     const tournamentId = parseInt(rawId, 10);

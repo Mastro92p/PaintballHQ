@@ -1,7 +1,11 @@
 import { prisma } from "@/lib/db";
+import { requireAdmin } from "@/lib/requireAdmin";
 import { apiError } from "@/lib/utils";
 
 export async function POST(req: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   try {
     const body: { orderedIds?: number[] } = await req.json().catch(() => ({}));
 

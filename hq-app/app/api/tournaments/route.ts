@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db'
+import { requireAdmin } from '@/lib/requireAdmin'
 import { apiError } from '@/lib/utils'
 import type { CreateTournamentBody } from '@/types'
 
@@ -43,6 +44,9 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   try {
     const body: CreateTournamentBody = await req.json()
     if (!body.name?.trim()) return apiError('Tournament name is required')
